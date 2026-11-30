@@ -78,7 +78,6 @@ class SpeechEngine:
     update_status_error = Event("error")
     update_wave = Event("wave")
     set_transcript = Event("transcript")
-    append_transcript = Event("append")
     request_paste = Event("paste")
     file = Event("file")
 
@@ -236,7 +235,7 @@ class SpeechEngine:
             with self.gigaam_inference_lock:
                 text = self.transcribe_gigaam_file(self.get_gigaam_model(), wav_file)
             if text:
-                self.append_transcript.emit(text)
+                self.set_transcript.emit(text)
                 self.request_paste.emit(text + " ")
                 self.update_status.emit("Готово")
             else:

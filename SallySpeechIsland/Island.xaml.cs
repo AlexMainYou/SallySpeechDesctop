@@ -243,10 +243,9 @@ public partial class Island : Window
                 break;
             case "hotkey": ToggleRecording(this, new RoutedEventArgs()); break;
             case "exit": Close(); break;
-            case "transcript": Transcript.Text = value.GetString(); break;
-            case "append":
-                Transcript.AppendText((Transcript.Text.Length == 0 ? "" : Environment.NewLine) + value.GetString());
-                Transcript.ScrollToEnd();
+            case "transcript":
+                Transcript.Text = value.GetString();
+                Transcript.ScrollToHome();
                 break;
             case "file":
                 var name = value.GetString();
