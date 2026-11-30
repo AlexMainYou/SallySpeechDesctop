@@ -1,67 +1,46 @@
 # SallySpeechDesctop
 
-SallySpeechDesctop is a small Windows desktop dictation tool. Press a global hotkey, speak, press it again, and the recognized Russian text is inserted into the active application.
+Sally Speech V8 is a floating Windows dictation panel for Russian speech. Press right `Ctrl` to start recording, then press it again to transcribe. The app types the result into the active text field.
 
-The app supports Groq Whisper (`whisper-large-v3`) and local GigaAM v3 recognition on an NVIDIA GPU.
+## Screenshots
 
-## Features
+**Compact panel · drag the status area to move it**
 
-- Global recording hotkey: right `Ctrl`
-- Exit hotkey: `End`
-- Groq Whisper transcription
-- Local GigaAM v3 e2e RNNT transcription on CUDA; the model is downloaded automatically on first use
-- Engine selector: Groq Whisper or GigaAM v3 (local GPU)
-- Reliable whole-phrase insertion through a temporary clipboard paste; the previous text is restored
-- Local transcript window with manual copy button
-- Short-lived audio files stored in `temp_audio/`
-- Packaged Windows executable available in GitHub Releases
+![The compact Sally Speech panel with separate menu and recording buttons](docs/screenshots/sv8-compact.png)
 
-## Quick Start
+**Expanded panel · file transcription, copy and save**
 
-1. Download `SV5.exe` from the latest release.
-2. Put a `.env` file next to `SV5.exe`.
-3. Add your Groq API key:
+![The expanded Sally Speech panel showing sample Russian text and a dark scrollbar](docs/screenshots/sv8-transcript.png)
 
-```env
-GROQ_API_KEY=your_groq_api_key_here
-```
+## Run V8 from source
 
-4. Make sure `ffmpeg` is available in `PATH`.
-5. Run `SV5.exe`.
+1. Install Git, Python 3.12 and the [.NET 9 SDK for Windows](https://dotnet.microsoft.com/en-us/download/dotnet/9.0). Make sure `git`, `python` and `dotnet` are on `PATH`. The current WPF project targets .NET 9, which has reached end of support.
+2. On a PC with an NVIDIA GPU, install the CUDA builds of PyTorch and TorchAudio for Windows. [PyTorch installation selector](https://pytorch.org/get-started/locally/)
+3. Clone the repository and install the Python dependencies:
 
-## Run From Source
+   ```powershell
+   git clone https://github.com/AlexMainYou/SallySpeechDesctop.git
+   Set-Location SallySpeechDesctop
+   python -m pip install -r requirements.txt
+   python -c "import torch; print(torch.cuda.is_available())"
+   .\SV8.bat
+   ```
 
-```powershell
-# Install the CUDA build of PyTorch first. If your NVIDIA driver does not support
-# CUDA 12.6, choose a compatible command at https://pytorch.org/get-started/locally/.
-python -m pip install --upgrade --force-reinstall torch==2.11.0+cu126 torchaudio==2.11.0+cu126 --index-url https://download.pytorch.org/whl/cu126
-python -m pip install -r requirements.txt
-python SV5.py
-```
+The CUDA check should print `True`. The launcher builds the WPF app on first run. V8 uses local GigaAM v3 on CUDA and requires no API key. It downloads the model on first transcription and caches it in `%LOCALAPPDATA%\SallySpeech\model_cache\gigaam\`.
 
-Create `.env` next to `SV5.py`:
+## Controls
 
-```env
-GROQ_API_KEY=your_groq_api_key_here
-```
+| Action | How |
+| --- | --- |
+| Start or stop recording | Right `Ctrl` or the record button. The three bars show the microphone level. |
+| Move the panel | Drag the status text area. The position is restored on the next launch. |
+| Open transcription tools | Click the chevron. Each successful dictation replaces the displayed text. |
+| Transcribe a file | Open or drag in an audio or video file. For this feature, put `ffmpeg.exe` on `PATH` or next to `SV8.bat`. |
+| Keep the transcript | Use the copy button or save it as a `.txt` file. |
+| Exit | Press `End` or click the exit button in the expanded panel. |
 
-GigaAM does not require an API key. When **GigaAM v3 (local, GPU)** is selected,
-the app checks that CUDA is available, downloads the model to
-`%LOCALAPPDATA%\SallySpeech\model_cache\gigaam\` when needed, and loads it
-explicitly on `cuda`. It never falls back to CPU: if CUDA PyTorch or an NVIDIA GPU
-is unavailable, the app returns to Groq mode and shows an error.
+V8 types dictation into the target field using Windows Unicode input. If the target does not accept it, the text is still available in the expanded panel.
 
-## Build EXE
+## Earlier versions
 
-```powershell
-python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name SV5 --icon ".\assets\ico.ico" --collect-all gigaam .\SV5.py
-```
-
-The executable will be created at `dist\SV5.exe`.
-
-## Notes
-
-- `.env`, recorded audio, build folders, and packaged binaries are ignored by Git.
-- Older project snapshots were imported into Git history with hardcoded API keys redacted.
-- The project name intentionally follows the original requested spelling: `SallySpeechDesctop`.
+The original PyQt version remains available through `SV5.py`. For Groq Whisper in SV5, create a local `.env` file using [`.env.example`](.env.example). [GitHub Releases](https://github.com/AlexMainYou/SallySpeechDesctop/releases)
